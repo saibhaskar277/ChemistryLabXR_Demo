@@ -1,6 +1,7 @@
 ﻿#if UNITY_EDITOR
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Xml;
 using UnityEditor;
 using UnityEngine;
@@ -8,6 +9,8 @@ using UnityEngine;
 [CustomEditor(typeof(LanguageDatabase))]
 public class LanguageDatabaseSOEditor : Editor
 {
+    private const string ValueElementName = "value";
+
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
@@ -18,31 +21,49 @@ public class LanguageDatabaseSOEditor : Editor
 
         if (GUILayout.Button("Export All XML"))
         {
-            foreach (var language in database.languages)
-            {
-                if (language == null) continue;
-                ExportToXML(language);
-            }
-
-            Debug.Log("✅ Exported all localization XML files");
+            ExportAll(database);
+            Debug.Log("Exported all localization XML files");
         }
 
         if (GUILayout.Button("Import All XML"))
         {
-            foreach (var language in database.languages)
-            {
-                if (language == null) continue;
-                ImportFromXML(language);
-            }
-
-            Debug.Log("✅ Imported all localization XML files");
+            ImportAll(database);
+            Debug.Log("Imported all localization XML files");
         }
 
-        if (GUILayout.Button("Open Localization Folder")) { EditorUtility.RevealInFinder(LocalizationPaths.RESOURCES_FULL_PATH); }
+        if (GUILayout.Button("Open Localization Folder"))
+            EditorUtility.RevealInFinder(LocalizationPaths.RESOURCES_FULL_PATH);
     }
 
+    private static void ExportAll(LanguageDatabase database)
+    {
+        if (database == null || database.languages == null)
+            return;
 
-    private void ExportToXML(LocalizationDataSO data)
+        foreach (var language in database.languages)
+        {
+            if (language == null)
+                continue;
+
+            ExportToXML(language);
+        }
+    }
+
+    private static void ImportAll(LanguageDatabase database)
+    {
+        if (database == null || database.languages == null)
+            return;
+
+        foreach (var language in database.languages)
+        {
+            if (language == null)
+                continue;
+
+            ImportFromXML(language);
+        }
+    }
+
+    private static void ExportToXML(LocalizationDataSO data)
     {
         if (data == null)
         {
@@ -51,22 +72,15 @@ public class LanguageDatabaseSOEditor : Editor
         }
 
         string folderPath = LocalizationPaths.RESOURCES_FULL_PATH;
-
         if (!Directory.Exists(folderPath))
-        {
             Directory.CreateDirectory(folderPath);
-        }
 
-        string fileName = data.languageName.ToString().ToLower();
+        string path = Path.Combine(folderPath, data.languageName.ToString().ToLowerInvariant() + LocalizationPaths.XML_EXTENSION);
 
-        string path = Path.Combine(
-            folderPath,
-            fileName + LocalizationPaths.XML_EXTENSION
-        );
-
-        XmlWriterSettings settings = new XmlWriterSettings
+        var settings = new XmlWriterSettings
         {
-            Indent = true
+            Indent = true,
+            Encoding = new UTF8Encoding(false),
         };
 
         HashSet<LocalizationKey> usedKeys = new();
@@ -76,66 +90,78 @@ public class LanguageDatabaseSOEditor : Editor
             writer.WriteStartDocument();
             writer.WriteStartElement("Localization");
 
-            foreach (var entry in data.entries)
+            if (data.entries != null)
             {
-                if (!usedKeys.Add(entry.key))
+                foreach (var entry in data.entries)
                 {
-                    Debug.LogError($"Duplicate key: {entry.key}");
-                    continue;
-                }
+                    if (entry == null)
+                        continue;
 
-                writer.WriteStartElement("Entry");
-                writer.WriteAttributeString("key", entry.key.ToString());
-                writer.WriteAttributeString("value", entry.value);
-                writer.WriteEndElement();
+                    if (!usedKeys.Add(entry.key))
+                    {
+                        Debug.LogError($"Duplicate key: {entry.key}");
+                        continue;
+                    }
+
+                    writer.WriteStartElement("Entry");
+                    writer.WriteAttributeString("key", entry.key.ToString());
+
+                    // Values are stored as element text so line breaks and
+                    // whitespace are preserved (XML attributes normalize them).
+                    writer.WriteElementString(ValueElementName, entry.value ?? string.Empty);
+                    writer.WriteEndElement();
+                }
             }
 
             writer.WriteEndElement();
             writer.WriteEndDocument();
         }
 
-        Debug.Log($"✅ Exported XML: {path}");
+        Debug.Log($"Exported XML: {path}");
         AssetDatabase.Refresh();
     }
 
-    private void ImportFromXML(LocalizationDataSO data)
+    private static void ImportFromXML(LocalizationDataSO data)
     {
-        string fileName = data.languageName.ToString().ToLower();
+        if (data == null)
+            return;
 
-        string path = Path.Combine(
-            LocalizationPaths.RESOURCES_FULL_PATH,
-            fileName + LocalizationPaths.XML_EXTENSION
-        );
-
+        string path = LocalizationPaths.GetFullPath(data.languageName.ToString());
         if (!File.Exists(path))
         {
             Debug.LogError($"XML file not found: {path}");
             return;
         }
 
-        XmlDocument doc = new XmlDocument();
+        var doc = new XmlDocument();
         doc.Load(path);
 
         XmlNodeList nodes = doc.SelectNodes("//Entry");
-
         List<LocalizationEntry> importedEntries = new();
 
-        foreach (XmlNode node in nodes)
+        if (nodes != null)
         {
-            string keyString = node.Attributes["key"]?.Value;
-            string value = node.Attributes["value"]?.Value;
-
-            if (!System.Enum.TryParse(keyString, out LocalizationKey key))
+            foreach (XmlNode node in nodes)
             {
-                Debug.LogWarning($"Invalid key found in XML: {keyString}");
-                continue;
+                string keyString = node.Attributes?["key"]?.Value;
+                if (!System.Enum.TryParse(keyString, out LocalizationKey key))
+                {
+                    Debug.LogWarning($"Invalid key found in XML: {keyString}");
+                    continue;
+                }
+
+                // Backwards compatible: legacy files stored the value as an
+                // attribute, new files store it as a child element.
+                string value = node.SelectSingleNode(ValueElementName)?.InnerText
+                               ?? node.Attributes?["value"]?.Value
+                               ?? string.Empty;
+
+                importedEntries.Add(new LocalizationEntry
+                {
+                    key = key,
+                    value = value
+                });
             }
-
-            importedEntries.Add(new LocalizationEntry
-            {
-                key = key,
-                value = value
-            });
         }
 
         data.entries = importedEntries;
@@ -143,9 +169,7 @@ public class LanguageDatabaseSOEditor : Editor
         EditorUtility.SetDirty(data);
         AssetDatabase.SaveAssets();
 
-        Debug.Log($"✅ Imported XML into {data.languageName}");
+        Debug.Log($"Imported XML into {data.languageName}");
     }
-
-
 }
 #endif

@@ -1,0 +1,75 @@
+{
+  "asset": "Erlenmeyer_Flask",
+  "kind": "grab3d",
+  "tris": 6060,
+  "bounds": [
+    0.078,
+    0.078,
+    0.1421
+  ],
+  "materials": [
+    {
+      "slot": "erlenmeyer-flask_body_pbr",
+      "color": [
+        0.8,
+        0.8,
+        0.8,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseColorTex": "erlenmeyer_flask_body_pbr_BaseColor.png",
+      "normalTex": "erlenmeyer_flask_body_pbr_Normal.png",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    },
+    {
+      "slot": "erlenmeyer-flask_glass_x",
+      "color": [
+        0.624,
+        0.807,
+        0.9131,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "alpha": 0.3,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    },
+    {
+      "slot": "erlenmeyer-flask_fluid_lila_x",
+      "color": [
+        0.4793,
+        0.3864,
+        0.7835,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.1,
+      "alpha": 0.72,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    }
+  ]
+}

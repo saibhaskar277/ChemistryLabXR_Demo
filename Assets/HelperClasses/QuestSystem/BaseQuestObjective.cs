@@ -1,6 +1,12 @@
 using System;
 using UnityEngine;
 
+/// <summary>
+/// Base class for quest objectives. Completion is idempotent: calling
+/// <see cref="CompleteObjective"/> more than once only raises OnCompleted once.
+/// Objectives that subscribe to events should override <see cref="CancelObjective"/>
+/// to release their subscriptions.
+/// </summary>
 public abstract class BaseQuestObjective : IQuest
 {
     public string Description { get; protected set; }
@@ -20,12 +26,18 @@ public abstract class BaseQuestObjective : IQuest
 
     public virtual void CompleteObjective()
     {
+        if (IsCompleted)
+            return;
+
         IsCompleted = true;
         OnCompleted?.Invoke();
     }
+
+    /// <summary>Stops the objective without completing it and releases resources.</summary>
+    public virtual void CancelObjective()
+    {
+    }
 }
-
-
 
 public interface IQuest
 {
@@ -34,4 +46,5 @@ public interface IQuest
 
     void StartObjective();
     void CompleteObjective();
+    void CancelObjective();
 }

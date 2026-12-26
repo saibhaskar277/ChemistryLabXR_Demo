@@ -1,0 +1,21 @@
+{
+  "asset": "NitrogenAtom",
+  "tris": 960,
+  "materials": [
+    {
+      "name": "Mol_N",
+      "baseColor": [
+        0.03,
+        0.115,
+        0.62
+      ],
+      "metallic": 0.0,
+      "roughness": 0.26
+    }
+  ],
+  "bounds": [
+    0.57,
+    0.57,
+    0.57
+  ]
+}

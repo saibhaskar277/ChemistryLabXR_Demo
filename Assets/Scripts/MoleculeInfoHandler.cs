@@ -2,6 +2,11 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
+/// <summary>
+/// Bridges XR hover/select state of a molecule prefab to the shared molecule
+/// info UI through events. Molecule data is resolved lazily so initialization
+/// order between this component and the database provider does not matter.
+/// </summary>
 [RequireComponent(typeof(XRGrabInteractable))]
 public class MoleculeInfoHandler : MonoBehaviour
 {
@@ -9,6 +14,7 @@ public class MoleculeInfoHandler : MonoBehaviour
 
     private XRGrabInteractable grabInteractable;
     private MoleculeData moleculeData;
+    private bool dataRequested;
 
     private bool isHovered;
     private bool isSelected;
@@ -17,52 +23,85 @@ public class MoleculeInfoHandler : MonoBehaviour
     private void Awake()
     {
         grabInteractable = GetComponent<XRGrabInteractable>();
-
-        EventManager.RaiseEvent(
-            new OnMoleculeInfoRequestedEvent(
-                moleculeType,
-                data => moleculeData = data
-            )
-        );
     }
 
     private void OnEnable()
     {
-        grabInteractable.hoverEntered.AddListener(OnHoverEntered);
-        grabInteractable.hoverExited.AddListener(OnHoverExited);
-        grabInteractable.selectEntered.AddListener(OnSelectEntered);
-        grabInteractable.selectExited.AddListener(OnSelectExited);
+        if (grabInteractable != null)
+        {
+            grabInteractable.hoverEntered.AddListener(OnHoverEntered);
+            grabInteractable.hoverExited.AddListener(OnHoverExited);
+            grabInteractable.selectEntered.AddListener(OnSelectEntered);
+            grabInteractable.selectExited.AddListener(OnSelectExited);
+        }
     }
 
     private void OnDisable()
     {
-        grabInteractable.hoverEntered.RemoveListener(OnHoverEntered);
-        grabInteractable.hoverExited.RemoveListener(OnHoverExited);
-        grabInteractable.selectEntered.RemoveListener(OnSelectEntered);
-        grabInteractable.selectExited.RemoveListener(OnSelectExited);
+        if (grabInteractable != null)
+        {
+            grabInteractable.hoverEntered.RemoveListener(OnHoverEntered);
+            grabInteractable.hoverExited.RemoveListener(OnHoverExited);
+            grabInteractable.selectEntered.RemoveListener(OnSelectEntered);
+            grabInteractable.selectExited.RemoveListener(OnSelectExited);
+        }
+
+        isHovered = false;
+        isSelected = false;
+
+        if (isShowing)
+        {
+            isShowing = false;
+            EventManager.RaiseEvent(new OnMoleculeDeselectedEvent());
+        }
+    }
+
+    private static bool CanShowInfo()
+    {
+        return MoleculeUI.Instance == null || MoleculeUI.Instance.canShowMoleculeInfo;
     }
 
     private void RefreshUIState()
     {
-        bool shouldShow = isHovered || isSelected;
+        bool shouldShow = (isHovered || isSelected) && CanShowInfo();
 
         if (shouldShow && !isShowing)
         {
+            var data = ResolveMoleculeData();
+            if (data == null)
+                return;
+
             isShowing = true;
-            EventManager.RaiseEvent(
-                new OnMoleculeHoveredEvent(moleculeData)
-            );
+            EventManager.RaiseEvent(new OnMoleculeHoveredEvent(data));
         }
         else if (!shouldShow && isShowing)
         {
             isShowing = false;
-            EventManager.RaiseEvent(new OnMoleculeDelectedEvent());
+            EventManager.RaiseEvent(new OnMoleculeDeselectedEvent());
         }
+    }
+
+    private MoleculeData ResolveMoleculeData()
+    {
+        if (!dataRequested)
+        {
+            dataRequested = true;
+            EventManager.RaiseEvent(new OnMoleculeInfoRequestedEvent(
+                moleculeType,
+                data => moleculeData = data
+            ));
+        }
+
+        if (moleculeData == null)
+            Debug.LogWarning($"[MoleculeInfoHandler] No MoleculeData found for '{moleculeType}' on '{name}'.", this);
+
+        return moleculeData;
     }
 
     private void OnHoverEntered(HoverEnterEventArgs args)
     {
-        if (!MoleculeUI.Instance.canShowMoleculeInfo) return;
+        if (!CanShowInfo())
+            return;
 
         isHovered = true;
         RefreshUIState();
@@ -76,6 +115,9 @@ public class MoleculeInfoHandler : MonoBehaviour
 
     private void OnSelectEntered(SelectEnterEventArgs args)
     {
+        if (!CanShowInfo())
+            return;
+
         isSelected = true;
         RefreshUIState();
     }

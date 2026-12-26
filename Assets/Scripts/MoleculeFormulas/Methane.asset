@@ -19,7 +19,7 @@ MonoBehaviour:
   description: Methane consists of one carbon atom bonded to four hydrogen atoms
     in a tetrahedral shape. It is a major component of natural gas.
   bondType: Single Covalent
-  bondAngle: "109.5\xB0  "
+  bondAngle: "109.5\xB0"
   requirements:
   - atomType: 2
     count: 1

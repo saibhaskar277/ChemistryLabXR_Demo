@@ -1,0 +1,54 @@
+{
+  "asset": "Workbench_Top",
+  "kind": "custom",
+  "tris": 92,
+  "bounds": [
+    3.005,
+    2.005,
+    0.057
+  ],
+  "materials": [
+    {
+      "slot": "Worktop",
+      "color": [
+        0.028,
+        0.036,
+        0.046,
+        1.0
+      ],
+      "metallic": 0.08,
+      "roughness": 0.3,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "custom"
+    },
+    {
+      "slot": "Lab_Blue",
+      "color": [
+        0.085,
+        0.25,
+        0.62,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.42,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "custom"
+    }
+  ]
+}

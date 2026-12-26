@@ -9,6 +9,7 @@ public class LocalizedTextTMP : MonoBehaviour
 
     private TextMeshProUGUI textComponent;
     private Coroutine waitCoroutine;
+    private bool subscribed;
 
     private void Awake()
     {
@@ -17,7 +18,9 @@ public class LocalizedTextTMP : MonoBehaviour
 
     private void OnEnable()
     {
-        if (waitCoroutine != null) StopCoroutine(waitCoroutine);
+        if (waitCoroutine != null)
+            StopCoroutine(waitCoroutine);
+
         waitCoroutine = StartCoroutine(WaitForManager());
     }
 
@@ -29,28 +32,47 @@ public class LocalizedTextTMP : MonoBehaviour
             waitCoroutine = null;
         }
 
-        if (LocalizationManager.Instance != null)
-            LocalizationManager.Instance.OnLanguageChanged -= UpdateText;
+        Unsubscribe();
     }
 
     private IEnumerator WaitForManager()
     {
         yield return new WaitUntil(() => LocalizationManager.Instance != null);
+        waitCoroutine = null;
 
-        // Subscribe before checking IsInitialized to avoid missing an event
-        // that fires between the two lines
+        // Subscribe before checking IsInitialized so a language load that
+        // finishes on the same frame cannot be missed.
+        Subscribe();
+        UpdateText();
+    }
+
+    private void Subscribe()
+    {
+        if (subscribed)
+            return;
+
         LocalizationManager.Instance.OnLanguageChanged += UpdateText;
+        subscribed = true;
+    }
 
-        if (LocalizationManager.Instance.IsInitialized)
-            UpdateText();
+    private void Unsubscribe()
+    {
+        if (!subscribed)
+            return;
+
+        if (LocalizationManager.Instance != null)
+            LocalizationManager.Instance.OnLanguageChanged -= UpdateText;
+        subscribed = false;
     }
 
     private void UpdateText()
     {
         var manager = LocalizationManager.Instance;
-        if (manager == null || !manager.IsInitialized) return;
+        if (manager == null || !manager.IsInitialized || textComponent == null)
+            return;
 
         textComponent.text = manager.GetText(key);
+        textComponent.isRightToLeftText = manager.CurrentLanguage == Language.Urdu;
 
         if (manager.CurrentFontStyle != null)
             textComponent.font = manager.CurrentFontStyle;

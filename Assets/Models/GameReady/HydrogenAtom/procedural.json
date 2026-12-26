@@ -1,0 +1,21 @@
+{
+  "asset": "HydrogenAtom",
+  "tris": 960,
+  "materials": [
+    {
+      "name": "Mol_H",
+      "baseColor": [
+        0.86,
+        0.87,
+        0.9
+      ],
+      "metallic": 0.0,
+      "roughness": 0.28
+    }
+  ],
+  "bounds": [
+    0.42,
+    0.42,
+    0.42
+  ]
+}

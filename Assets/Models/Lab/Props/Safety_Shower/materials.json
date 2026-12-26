@@ -1,0 +1,96 @@
+{
+  "asset": "Safety_Shower",
+  "kind": "pack",
+  "tris": 1348,
+  "bounds": [
+    0.4,
+    0.785,
+    2.19
+  ],
+  "materials": [
+    {
+      "slot": "dark",
+      "color": [
+        0.15,
+        0.16,
+        0.18,
+        1.0
+      ],
+      "metallic": 0.35,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "steel",
+      "color": [
+        0.77,
+        0.79,
+        0.81,
+        1.0
+      ],
+      "metallic": 1.0,
+      "roughness": 0.28,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "green",
+      "color": [
+        0.1,
+        0.5,
+        0.3,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "white",
+      "color": [
+        0.93,
+        0.94,
+        0.95,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.34,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    }
+  ]
+}

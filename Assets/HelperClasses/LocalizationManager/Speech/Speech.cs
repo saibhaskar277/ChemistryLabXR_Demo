@@ -1,34 +1,51 @@
+using System;
 using UnityEngine;
-using System.Diagnostics;
 
+/// <summary>
+/// Text-to-speech facade for the lab. Uses the phone's / PC's own TTS
+/// (Android, Windows) through SpeechServiceBase: lightweight, offline,
+/// multi-language, with sentence pauses and teacher-style markup.
+/// Keeps voice settings in sync with LocalizationManager.
+/// </summary>
 public class Speech : MonoBehaviour
 {
     [SerializeField] private VoiceDatabaseSO voiceDatabase;
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private SpeechSettings settings = new SpeechSettings();
 
-    private AndroidJavaObject tts;
-    private bool isInitialized;
     private VoiceProfile currentProfile;
+    private LocalizationManager subscribedLocalization;
+    private SpeechServiceBase service;
+    private int requestId;
 
-#if UNITY_EDITOR_WIN
-    private Process editorSpeechProcess;
-#endif
+    private void Awake()
+    {
+        MainThreadDispatcher.Ensure();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+            audioSource.playOnAwake = false;
+            audioSource.spatialBlend = 0f;     // 2D voice; set to 1 for 3D positional sound
+        }
+        if (settings == null)
+            settings = new SpeechSettings();
+        service = SpeechServiceFactory.Create();
+        Debug.Log("[Speech] Service: " + service.PlatformName);
+        service.Initialize(settings, ok =>
+        {
+            Debug.Log("[Speech] TTS ready: " + ok + "  (language " + settings.language + ")");
+        });
+    }
 
     private void Start()
     {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        using var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
-        using var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
-
-        tts = new AndroidJavaObject(
-            "android.speech.tts.TextToSpeech",
-            activity,
-            new TTSInitListener(() =>
-            {
-                isInitialized = true;
-                ApplyVoice(LocalizationManager.Instance.CurrentLanguage);
-            })
-        );
-#endif
+        var manager = LocalizationManager.Instance;
+        if (manager != null)
+        {
+            subscribedLocalization = manager;
+            manager.OnLanguageChanged += OnLanguageChanged;
+            ApplyVoice(manager.CurrentLanguage);
+        }
     }
 
     private void OnEnable()
@@ -45,9 +62,24 @@ public class Speech : MonoBehaviour
         EventManager.StopListening<OnSpeechLocalizationKeyEvent>(PlayLocalizedSpeech);
     }
 
+    private void OnDestroy()
+    {
+        if (subscribedLocalization != null)
+            subscribedLocalization.OnLanguageChanged -= OnLanguageChanged;
+
+        service?.Dispose();
+        service = null;
+    }
+
+    private void OnLanguageChanged()
+    {
+        if (subscribedLocalization != null)
+            ApplyVoice(subscribedLocalization.CurrentLanguage);
+    }
+
     private void PlaySpeech(OnSpeechPlayEvent e)
     {
-        Speak(e.text);
+        Speak(e?.text);
     }
 
     private void StopSpeech(OnSpeechStopEvent e)
@@ -57,100 +89,97 @@ public class Speech : MonoBehaviour
 
     private void PlayLocalizedSpeech(OnSpeechLocalizationKeyEvent e)
     {
-        Speak(LocalizationManager.Instance.GetText(e.key));
+        if (e == null)
+            return;
+
+        var manager = LocalizationManager.Instance;
+        if (manager != null)
+            Speak(manager.GetText(e.key));
     }
 
     public void ApplyVoice(Language language)
     {
-        currentProfile = voiceDatabase.Get(language);
+        currentProfile = voiceDatabase != null ? voiceDatabase.Get(language) : null;
 
-        if (currentProfile == null)
+        settings.language = LanguageTags.Tag(language);
+        settings.fallbackLanguage = "en-US";
+        if (currentProfile != null)
         {
-            UnityEngine.Debug.LogWarning($"No voice profile found for {language}");
-            return;
+            settings.rate = currentProfile.speechRate;
+            settings.pitch = currentProfile.pitch;
         }
-
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (!isInitialized) return;
-
-        tts.Call<int>("setSpeechRate", currentProfile.speechRate);
-        tts.Call<int>("setPitch", currentProfile.pitch);
-#endif
+        else
+        {
+            settings.rate = 1f;
+            settings.pitch = 1f;
+            Debug.LogWarning($"[Speech] No voice profile found for {language}; using default voice settings.");
+        }
     }
 
     public void Speak(LocalizationKey key)
     {
-        Speak(LocalizationManager.Instance.GetText(key));
+        var manager = LocalizationManager.Instance;
+        if (manager != null)
+            Speak(manager.GetText(key));
     }
 
     public void Speak(string text)
     {
-        if (string.IsNullOrEmpty(text)) return;
+        if (string.IsNullOrWhiteSpace(text) || service == null)
+            return;
 
         Stop();
+        int id = ++requestId;
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (!isInitialized) return;
-        tts.Call<int>("speak", text, 0, null, null);
-
-#elif UNITY_EDITOR_WIN
-        int editorRate = 0;
-
-        if (currentProfile != null)
+        service.Synthesize(text, clip =>
         {
-            editorRate = Mathf.RoundToInt((currentProfile.speechRate - 1f) * 5f);
-            editorRate = Mathf.Clamp(editorRate, -10, 10);
-        }
-
-        var escaped = text.Replace("'", "''");
-
-        var psi = new ProcessStartInfo
+            if (id != requestId)
+                return;     // stopped or replaced while synthesizing
+            Play(clip);
+        }, err =>
         {
-            FileName = "powershell",
-            Arguments =
-                $"-Command Add-Type -AssemblyName System.Speech; " +
-                $"$speak = New-Object System.Speech.Synthesis.SpeechSynthesizer; " +
-                $"$speak.Rate = {editorRate}; " +
-                $"$speak.Speak('{escaped}')",
-            CreateNoWindow = true,
-            UseShellExecute = false
-        };
+            if (id != requestId)
+                return;
+            Debug.LogWarning("[Speech] " + err);
+        });
+    }
 
-        editorSpeechProcess = Process.Start(psi);
+    private void Play(AudioClip clip)
+    {
+        if (clip == null || audioSource == null)
+            return;
 
-#else
-        Debug.Log("TTS: " + text);
-#endif
+        audioSource.Stop();
+        audioSource.clip = clip;
+        audioSource.Play();
     }
 
     public void Stop()
     {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (!isInitialized) return;
-        tts.Call("stop");
-
-#elif UNITY_EDITOR_WIN
-        if (editorSpeechProcess != null && !editorSpeechProcess.HasExited)
-        {
-            editorSpeechProcess.Kill();
-            editorSpeechProcess = null;
-        }
-#endif
+        requestId++;
+        if (audioSource != null)
+            audioSource.Stop();
     }
+}
 
-    private class TTSInitListener : AndroidJavaProxy
+/// <summary>BCP-47 tags for every language the lab supports.</summary>
+public static class LanguageTags
+{
+    public static string Tag(Language language) => language switch
     {
-        private readonly System.Action callback;
-
-        public TTSInitListener(System.Action callback)
-            : base("android.speech.tts.TextToSpeech$OnInitListener")
-        {
-            this.callback = callback;
-        }
-
-        public void onInit(int status)
-        {
-            callback?.Invoke();
-        }
-    }
+        Language.Spanish => "es-ES",
+        Language.Hindi => "hi-IN",
+        Language.Kannada => "kn-IN",
+        Language.Tamil => "ta-IN",
+        Language.Telugu => "te-IN",
+        Language.Malayalam => "ml-IN",
+        Language.Marathi => "mr-IN",
+        Language.Bengali => "bn-IN",
+        Language.Gujarati => "gu-IN",
+        Language.Punjabi => "pa-IN",
+        Language.Odia => "or-IN",
+        Language.Assamese => "as-IN",
+        Language.Urdu => "ur-IN",
+        _ => "en-US",
+    };
 }

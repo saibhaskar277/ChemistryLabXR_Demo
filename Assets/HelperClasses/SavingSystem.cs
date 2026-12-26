@@ -1,6 +1,10 @@
 ﻿using System.IO;
 using UnityEngine;
 
+/// <summary>
+/// Small JSON save/load helper. All file operations are guarded so corrupt or
+/// inaccessible files never crash gameplay.
+/// </summary>
 public static class SavingSystem
 {
     private static string GetPath(string fileName)
@@ -8,19 +12,23 @@ public static class SavingSystem
         return Path.Combine(Application.persistentDataPath, fileName + ".json");
     }
 
-    // ✅ SAVE (Create or Replace)
-    public static void Save<T>(string fileName, T data)
+    public static bool Save<T>(string fileName, T data)
     {
-        string path = GetPath(fileName);
-
-        string json = JsonUtility.ToJson(data, true);
-
-        File.WriteAllText(path, json);
-
-        Debug.Log($"Saved: {fileName} at {path}");
+        try
+        {
+            string path = GetPath(fileName);
+            string json = JsonUtility.ToJson(data, true);
+            File.WriteAllText(path, json);
+            Debug.Log($"Saved: {fileName} at {path}");
+            return true;
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SavingSystem] Failed to save '{fileName}': {e.Message}");
+            return false;
+        }
     }
 
-    // ✅ LOAD
     public static T Load<T>(string fileName)
     {
         string path = GetPath(fileName);
@@ -31,36 +39,46 @@ public static class SavingSystem
             return default;
         }
 
-        string json = File.ReadAllText(path);
-
-        return JsonUtility.FromJson<T>(json);
+        try
+        {
+            string json = File.ReadAllText(path);
+            return JsonUtility.FromJson<T>(json);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SavingSystem] Failed to load '{fileName}': {e.Message}");
+            return default;
+        }
     }
 
-    // ✅ EXISTS CHECK
     public static bool Exists(string fileName)
     {
         return File.Exists(GetPath(fileName));
     }
 
-    // ✅ DELETE
-    public static void Delete(string fileName)
+    public static bool Delete(string fileName)
     {
         string path = GetPath(fileName);
 
-        if (File.Exists(path))
+        if (!File.Exists(path))
+        {
+            Debug.LogWarning($"Delete failed. File not found: {fileName}");
+            return false;
+        }
+
+        try
         {
             File.Delete(path);
             Debug.Log($"Deleted: {fileName}");
+            return true;
         }
-        else
+        catch (System.Exception e)
         {
-            Debug.LogWarning($"Delete failed. File not found: {fileName}");
+            Debug.LogError($"[SavingSystem] Failed to delete '{fileName}': {e.Message}");
+            return false;
         }
     }
 }
-
-
-
 
 public class SavingKeys
 {

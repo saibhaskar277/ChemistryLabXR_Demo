@@ -1,0 +1,54 @@
+{
+  "asset": "Lab_Wall_Module_Blue",
+  "kind": "pack",
+  "tris": 156,
+  "bounds": [
+    2.0,
+    0.1521,
+    2.7
+  ],
+  "materials": [
+    {
+      "slot": "blue",
+      "color": [
+        0.13,
+        0.36,
+        0.7,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.46,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "grey",
+      "color": [
+        0.52,
+        0.54,
+        0.57,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.56,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c23ee5290a986354c8c5793a6374bfc5, type: 3}
+  m_Name: Odia
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizationDataSO
+  languageName: 11
+  font: {fileID: 0}
+  entries:
+  - key: 0
+    value: "\u0B2A\u0B30\u0B2E\u0B3E\u0B23\u0B41 \u0B2A\u0B41\u0B38\u0B4D\u0B24\u0B15\u0B3E\u0B33\u0B5F"
+  - key: 1
+    value: "\u0B05\u0B23\u0B41\u0B30 \u0B28\u0B3E\u0B2E"
+  - key: 2
+    value: "\u0B30\u0B3E\u0B38\u0B3E\u0B5F\u0B28\u0B3F\u0B15 \u0B38\u0B42\u0B24\u0B4D\u0B30"
+  - key: 3
+    value: "\u0B2C\u0B30\u0B4D\u0B23\u0B4D\u0B23\u0B28\u0B3E"
+  - key: 4
+    value: "\u0B2C\u0B28\u0B4D\u0B27\u0B30 \u0B2A\u0B4D\u0B30\u0B15\u0B3E\u0B30"
+  - key: 5
+    value: "\u0B2C\u0B28\u0B4D\u0B27 \u0B15\u0B4B\u0B23"

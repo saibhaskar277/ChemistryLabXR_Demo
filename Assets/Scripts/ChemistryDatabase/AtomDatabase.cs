@@ -1,17 +1,24 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-
-
-
 [CreateAssetMenu(menuName = "XR Chemistry/Atom Database")]
 public class AtomDatabase : ScriptableObject
 {
-    public List<AtomViewItemData> atoms;
+    public List<AtomViewItemData> atoms = new();
 
     public AtomViewItemData GetAtomDataByType(AtomType type)
     {
-        return atoms.Find(a => a.atomType == type);
+        if (atoms == null)
+            return null;
+
+        for (int i = 0; i < atoms.Count; i++)
+        {
+            var data = atoms[i];
+            if (data != null && data.atomType == type)
+                return data;
+        }
+
+        return null;
     }
 }
 

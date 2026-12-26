@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6fcba85f0b831a847b19cf0683767686, type: 3}
   m_Name: water
   m_EditorClassIdentifier: Assembly-CSharp::MoleculeData
-  moleculeName: water
+  moleculeType: 0
+  moleculeName: Water
   formula: H2O
-  moleculePrefab: {fileID: 6091468115404629336, guid: 2a19e6e05df4fb74f8a36fc10f80f043, type: 3}
+  moleculePrefab: {fileID: 5690026163234084380, guid: 329f00cb42b5f4d42a692cc0c873132a, type: 3}
   description: Water is a polar molecule made of two hydrogen atoms and one oxygen
     atom. It has a bent shape and is essential for all known forms of life.
   bondType: Single Covalent

@@ -3,9 +3,14 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
+/// <summary>
+/// Central localization service. Loads a language dataset, resolves missing
+/// keys through a fallback language (English by default) and notifies
+/// listeners whenever the active language changes.
+/// </summary>
 public class LocalizationManager : MonoBehaviour
 {
-    public static LocalizationManager Instance;
+    public static LocalizationManager Instance { get; private set; }
 
     [SerializeField] private LanguageDatabase languageDatabase;
 
@@ -17,24 +22,49 @@ public class LocalizationManager : MonoBehaviour
 
     private readonly Dictionary<LocalizationKey, string> localizedText = new();
     private readonly Dictionary<LocalizationKey, string> fallbackText = new();
-
-    private Language? fallbackLanguage = null;
+    private Language? fallbackLanguage;
 
     public event Action OnLanguageChanged;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else
+        if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
 
+        Instance = this;
         DontDestroyOnLoad(gameObject);
 
+        EnsureFallbackLanguage();
+
         var data = GetLanguageSO(currentLanguage);
+        if (data == null && currentLanguage != Language.English)
+        {
+            Debug.LogWarning($"[Localization] No data for '{currentLanguage}', falling back to English.");
+            currentLanguage = Language.English;
+            data = GetLanguageSO(Language.English);
+        }
+
         LoadLanguage(data);
+    }
+
+    private void EnsureFallbackLanguage()
+    {
+        if (fallbackLanguage.HasValue)
+            return;
+
+        if (currentLanguage == Language.English)
+            return;
+
+        SetFallbackLanguage(Language.English);
     }
 
     public void SetLanguage(Language language)
@@ -43,7 +73,6 @@ public class LocalizationManager : MonoBehaviour
             return;
 
         var data = GetLanguageSO(language);
-
         if (data == null)
         {
             Debug.LogError($"[Localization] No LocalizationDataSO found for: {language}");
@@ -51,6 +80,7 @@ public class LocalizationManager : MonoBehaviour
         }
 
         currentLanguage = language;
+        EnsureFallbackLanguage();
         LoadLanguage(data);
     }
 
@@ -60,15 +90,13 @@ public class LocalizationManager : MonoBehaviour
         fallbackText.Clear();
 
         var data = GetLanguageSO(language);
-
         if (data == null)
         {
             Debug.LogWarning($"[Localization] Fallback language '{language}' not found.");
             return;
         }
 
-        foreach (var entry in data.entries)
-            fallbackText[entry.key] = entry.value;
+        PopulateEntries(data, fallbackText);
     }
 
     private LocalizationDataSO GetLanguageSO(Language language)
@@ -79,7 +107,7 @@ public class LocalizationManager : MonoBehaviour
             return null;
         }
 
-        return languageDatabase.languages.Find(x => x.languageName == language);
+        return languageDatabase.languages?.Find(x => x != null && x.languageName == language);
     }
 
     public void LoadLanguage(LocalizationDataSO data)
@@ -92,19 +120,24 @@ public class LocalizationManager : MonoBehaviour
 
         IsInitialized = false;
         localizedText.Clear();
+        PopulateEntries(data, localizedText);
 
-        foreach (var entry in data.entries)
+        TMP_FontAsset resolvedFont = data.font;
+        if (resolvedFont == null)
+            resolvedFont = LanguageFonts.Get(data.languageName);
+        if (resolvedFont == null)
+            resolvedFont = LanguageFonts.Fallback;
+
+        if (resolvedFont != null)
         {
-            if (string.IsNullOrEmpty(entry.value))
-                Debug.LogWarning($"[Localization] Empty value for key '{entry.key}' in '{data.languageName}'.");
-
-            localizedText[entry.key] = entry.value;
+            LanguageFonts.AddFallback(resolvedFont);
+            CurrentFontStyle = resolvedFont;
         }
-
-        if (data.font != null)
-            CurrentFontStyle = data.font;
         else
+        {
+            CurrentFontStyle = null;
             Debug.LogWarning($"[Localization] No font assigned in '{data.languageName}'.");
+        }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         foreach (LocalizationKey key in Enum.GetValues(typeof(LocalizationKey)))
@@ -118,12 +151,29 @@ public class LocalizationManager : MonoBehaviour
         OnLanguageChanged?.Invoke();
     }
 
+    private static void PopulateEntries(LocalizationDataSO data, Dictionary<LocalizationKey, string> target)
+    {
+        if (data.entries == null)
+            return;
+
+        foreach (var entry in data.entries)
+        {
+            if (entry == null)
+                continue;
+
+            if (string.IsNullOrEmpty(entry.value))
+                Debug.LogWarning($"[Localization] Empty value for key '{entry.key}' in '{data.languageName}'.");
+
+            target[entry.key] = entry.value;
+        }
+    }
+
     public string GetText(LocalizationKey key)
     {
-        if (localizedText.TryGetValue(key, out string value))
+        if (localizedText.TryGetValue(key, out string value) && !string.IsNullOrEmpty(value))
             return value;
 
-        if (fallbackLanguage.HasValue && fallbackText.TryGetValue(key, out string fallback))
+        if (fallbackLanguage.HasValue && fallbackText.TryGetValue(key, out string fallback) && !string.IsNullOrEmpty(fallback))
         {
             Debug.LogWarning($"[Localization] Missing '{key}' in '{currentLanguage}', using fallback.");
             return fallback;

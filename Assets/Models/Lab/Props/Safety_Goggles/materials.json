@@ -1,0 +1,54 @@
+{
+  "asset": "Safety_Goggles",
+  "kind": "grab3d",
+  "tris": 10560,
+  "bounds": [
+    0.2176,
+    0.1915,
+    0.068
+  ],
+  "materials": [
+    {
+      "slot": "safety-goggles_body_pbr",
+      "color": [
+        0.8,
+        0.8,
+        0.8,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseColorTex": "safety_goggles_body_pbr_BaseColor.png",
+      "normalTex": "safety_goggles_body_pbr_Normal.png",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    },
+    {
+      "slot": "safety-goggles_glass_x",
+      "color": [
+        0.624,
+        0.807,
+        0.9131,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "alpha": 0.28,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    }
+  ]
+}

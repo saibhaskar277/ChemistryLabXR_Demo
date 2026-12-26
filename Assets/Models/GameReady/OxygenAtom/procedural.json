@@ -1,0 +1,21 @@
+{
+  "asset": "OxygenAtom",
+  "tris": 960,
+  "materials": [
+    {
+      "name": "Mol_O",
+      "baseColor": [
+        0.68,
+        0.035,
+        0.03
+      ],
+      "metallic": 0.0,
+      "roughness": 0.26
+    }
+  ],
+  "bounds": [
+    0.57,
+    0.57,
+    0.57
+  ]
+}

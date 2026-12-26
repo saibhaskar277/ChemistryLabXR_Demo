@@ -1,0 +1,54 @@
+{
+  "asset": "Pipette",
+  "kind": "grab3d",
+  "tris": 19868,
+  "bounds": [
+    0.191,
+    0.147,
+    0.3572
+  ],
+  "materials": [
+    {
+      "slot": "pipette_body_pbr",
+      "color": [
+        0.8,
+        0.8,
+        0.8,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseColorTex": "pipette_body_pbr_BaseColor.png",
+      "normalTex": "pipette_body_pbr_Normal.png",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    },
+    {
+      "slot": "pipette_pipette_glass_x",
+      "color": [
+        0.624,
+        0.807,
+        0.9131,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "alpha": 0.42,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    }
+  ]
+}

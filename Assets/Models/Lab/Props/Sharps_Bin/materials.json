@@ -1,0 +1,75 @@
+{
+  "asset": "Sharps_Bin",
+  "kind": "pack",
+  "tris": 540,
+  "bounds": [
+    0.32,
+    0.3,
+    0.43
+  ],
+  "materials": [
+    {
+      "slot": "yellow",
+      "color": [
+        0.89,
+        0.72,
+        0.1,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.48,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "white",
+      "color": [
+        0.93,
+        0.94,
+        0.95,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.34,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "dark",
+      "color": [
+        0.15,
+        0.16,
+        0.18,
+        1.0
+      ],
+      "metallic": 0.35,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    }
+  ]
+}

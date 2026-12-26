@@ -1,33 +1,55 @@
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 using UnityEngine.UI;
 
 public class ChatUI : MonoBehaviour
 {
     public OpenAIManager aiManager;
-
     public TMP_InputField inputField;
     public TMP_Text outputText;
     public Button sendBtn;
 
+    private bool isRequestRunning;
+
     private void Awake()
     {
-        sendBtn.onClick.AddListener(Send);
+        if (sendBtn != null)
+            sendBtn.onClick.AddListener(Send);
     }
 
-    private bool isRequestRunning = false;
+    private void OnDestroy()
+    {
+        if (sendBtn != null)
+            sendBtn.onClick.RemoveListener(Send);
+    }
+
+    private void OnDisable()
+    {
+        isRequestRunning = false;
+    }
 
     public void Send()
     {
-        if (isRequestRunning) return;
+        if (isRequestRunning)
+            return;
+
+        if (aiManager == null || inputField == null)
+        {
+            Debug.LogWarning("[ChatUI] AI manager or input field is not assigned.", this);
+            return;
+        }
+
+        string userText = inputField.text;
+        if (string.IsNullOrWhiteSpace(userText))
+            return;
 
         isRequestRunning = true;
 
-        string userText = inputField.text;
-
-        StartCoroutine(aiManager.SendMessage(userText, (response) =>
+        StartCoroutine(aiManager.SendMessage(userText, response =>
         {
-            outputText.text = response;
+            if (outputText != null)
+                outputText.text = response;
+
             isRequestRunning = false;
         }));
     }

@@ -2,77 +2,66 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Lightweight, type-safe global event bus.
+/// Listeners must unsubscribe symmetrically (OnEnable/OnDisable or
+/// OnDestroy). Static state is reset automatically when entering play mode
+/// so disabled domain reload cannot leak stale delegates between sessions.
+/// </summary>
 public static class EventManager
 {
     private static readonly Dictionary<Type, Delegate> eventTable = new();
 
-    // ✅ Subscribe
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        eventTable.Clear();
+    }
+
     public static void ListenEvent<T>(Action<T> listener) where T : IGameEvent
     {
-        Type type = typeof(T);
+        if (listener == null)
+            return;
 
-        if (eventTable.TryGetValue(type, out var existing))
-        {
-            eventTable[type] = Delegate.Combine(existing, listener);
-        }
-        else
-        {
-            eventTable[type] = listener;
-        }
+        Type type = typeof(T);
+        eventTable[type] = eventTable.TryGetValue(type, out var existing)
+            ? Delegate.Combine(existing, listener)
+            : listener;
     }
 
-    // ✅ Unsubscribe
     public static void StopListening<T>(Action<T> listener) where T : IGameEvent
     {
-        Type type = typeof(T);
-
-        if (!eventTable.TryGetValue(type, out var existing))
-        {
-            Debug.LogWarning($"Trying to remove listener for {type.Name}, but none found.");
+        if (listener == null)
             return;
-        }
 
-        var newDelegate = Delegate.Remove(existing, listener);
+        Type type = typeof(T);
+        if (!eventTable.TryGetValue(type, out var existing))
+            return;
 
-        if (newDelegate == null)
-        {
+        var remaining = Delegate.Remove(existing, listener);
+        if (remaining == null)
             eventTable.Remove(type);
-        }
         else
-        {
-            eventTable[type] = newDelegate;
-        }
+            eventTable[type] = remaining;
     }
 
-    // ✅ Raise Event
     public static void RaiseEvent<T>(T gameEvent) where T : IGameEvent
     {
         Type type = typeof(T);
+        if (!eventTable.TryGetValue(type, out var existing))
+            return;
 
-        if (eventTable.TryGetValue(type, out var existing))
-        {
-            if (existing is Action<T> callback)
-            {
-                callback.Invoke(gameEvent);
-            }
-            else
-            {
-                Debug.LogError($"Delegate type mismatch for event: {type.Name}");
-            }
-        }
+        if (existing is Action<T> callback)
+            callback.Invoke(gameEvent);
         else
-        {
-            // Optional (comment if too noisy)
-            // Debug.LogWarning($"No listeners for event: {type.Name}");
-        }
+            Debug.LogError($"[EventManager] Delegate type mismatch for event: {type.Name}");
     }
 
-    // 🔥 Clear all events (VERY IMPORTANT for scene reloads)
+    /// <summary>Clears all subscriptions (useful for hard scene resets/tests).</summary>
     public static void ClearAll()
     {
         eventTable.Clear();
     }
 }
-
 
 public interface IGameEvent { }

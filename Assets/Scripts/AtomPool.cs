@@ -1,41 +1,81 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Generic per-atom-type object pool. Resets atom physics/selection state on
+/// reuse and guards against double-returns and prefab/type mismatches.
+/// </summary>
 public class AtomPool : MonoBehaviour
 {
-    private readonly Dictionary<AtomType, Queue<GameObject>> pool = new();
-
-    public GameObject Spawn(AtomType type, Vector3 position, GameObject prefab)
+    private sealed class PoolBucket
     {
-        if (!pool.ContainsKey(type))
-            pool[type] = new Queue<GameObject>();
+        public readonly Queue<AtomController> Items = new();
+    }
 
-        GameObject obj;
+    private readonly Dictionary<AtomType, PoolBucket> pools = new();
+    private readonly HashSet<AtomController> pooled = new();
 
-        if (pool[type].Count > 0)
+    public AtomController Spawn(AtomType type, Vector3 position, Quaternion rotation, GameObject prefab)
+    {
+        if (prefab == null)
         {
-            obj = pool[type].Dequeue();
+            Debug.LogError($"[AtomPool] Cannot spawn '{type}': prefab is null.", this);
+            return null;
         }
-        else
+
+        if (!prefab.TryGetComponent(out AtomController prefabAtom))
         {
-            obj = Instantiate(prefab);
+            Debug.LogError($"[AtomPool] Prefab '{prefab.name}' is missing an AtomController.", prefab);
+            return null;
         }
 
-        obj.transform.position = position;
-        obj.transform.rotation = Quaternion.identity;
-        obj.SetActive(true);
+        if (prefabAtom.AtomType != type)
+        {
+            Debug.LogError($"[AtomPool] Prefab '{prefab.name}' is registered as '{prefabAtom.AtomType}' but was requested as '{type}'.", prefab);
+            return null;
+        }
 
-        return obj;
+        var bucket = GetOrCreateBucket(type);
+        AtomController atom = null;
+        while (bucket.Items.Count > 0 && atom == null)
+            atom = bucket.Items.Dequeue();
+
+        if (atom == null)
+            atom = Instantiate(prefab, transform).GetComponent<AtomController>();
+
+        pooled.Remove(atom);
+        atom.transform.SetParent(null, false);
+        atom.ResetForPool();
+        atom.transform.SetPositionAndRotation(position, rotation);
+        atom.gameObject.SetActive(true);
+        return atom;
     }
 
     public void ReturnToPool(AtomController atom)
     {
-        var type = atom.atomType;
+        if (atom == null || !pooled.Add(atom))
+            return;
 
-        if (!pool.ContainsKey(type))
-            pool[type] = new Queue<GameObject>();
-
+        atom.ResetForPool();
+        atom.transform.SetParent(transform, false);
         atom.gameObject.SetActive(false);
-        pool[type].Enqueue(atom.gameObject);
+
+        GetOrCreateBucket(atom.AtomType).Items.Enqueue(atom);
+    }
+
+    public int GetPooledCount(AtomType type)
+    {
+        return pools.TryGetValue(type, out var bucket) ? bucket.Items.Count : 0;
+    }
+
+    private PoolBucket GetOrCreateBucket(AtomType type)
+    {
+        if (!pools.TryGetValue(type, out var bucket))
+        {
+            bucket = new PoolBucket();
+            pools[type] = bucket;
+        }
+
+        return bucket;
     }
 }

@@ -1,0 +1,54 @@
+{
+  "asset": "Tip_Box_Stack",
+  "kind": "pack",
+  "tris": 1908,
+  "bounds": [
+    0.277,
+    0.122,
+    0.236
+  ],
+  "materials": [
+    {
+      "slot": "blue",
+      "color": [
+        0.13,
+        0.36,
+        0.7,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.46,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "white",
+      "color": [
+        0.93,
+        0.94,
+        0.95,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.34,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    }
+  ]
+}

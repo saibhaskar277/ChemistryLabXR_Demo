@@ -1,0 +1,41 @@
+{
+  "asset": "Methane",
+  "tris": 5104,
+  "materials": [
+    {
+      "name": "Mol_C",
+      "baseColor": [
+        0.055,
+        0.06,
+        0.072
+      ],
+      "metallic": 0.0,
+      "roughness": 0.3
+    },
+    {
+      "name": "Mol_H",
+      "baseColor": [
+        0.86,
+        0.87,
+        0.9
+      ],
+      "metallic": 0.0,
+      "roughness": 0.28
+    },
+    {
+      "name": "Mol_Bond",
+      "baseColor": [
+        0.33,
+        0.35,
+        0.4
+      ],
+      "metallic": 0.8,
+      "roughness": 0.34
+    }
+  ],
+  "bounds": [
+    1.2052,
+    1.2052,
+    1.2052
+  ]
+}

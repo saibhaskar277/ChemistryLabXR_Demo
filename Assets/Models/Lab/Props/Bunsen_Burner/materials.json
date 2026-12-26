@@ -1,0 +1,75 @@
+{
+  "asset": "Bunsen_Burner",
+  "kind": "grab3d",
+  "tris": 9192,
+  "bounds": [
+    0.1316,
+    0.1604,
+    0.2074
+  ],
+  "materials": [
+    {
+      "slot": "bunsen-burner_body_pbr",
+      "color": [
+        0.8,
+        0.8,
+        0.8,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseColorTex": "bunsen_burner_body_pbr_BaseColor.png",
+      "normalTex": "bunsen_burner_body_pbr_Normal.png",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    },
+    {
+      "slot": "bunsen-burner_glow_blau_5_x",
+      "color": [
+        0.2086,
+        0.4621,
+        0.7913,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "alpha": 0.75,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.2,
+        0.5,
+        0.95
+      ],
+      "emissionStrength": 2.0,
+      "kind": "grab3d"
+    },
+    {
+      "slot": "bunsen-burner_glow_himmel_6_x",
+      "color": [
+        0.2051,
+        0.4851,
+        0.807,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "alpha": 0.75,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.2,
+        0.5,
+        0.95
+      ],
+      "emissionStrength": 2.0,
+      "kind": "grab3d"
+    }
+  ]
+}

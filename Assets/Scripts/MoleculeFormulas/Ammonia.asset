@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MoleculeData
   moleculeType: 3
   moleculeName: Ammonia
-  formula: 'NH3  '
+  formula: NH3
   moleculePrefab: {fileID: 8136572298708669745, guid: 1d118d7042850c64e83ee7127d564662, type: 3}
   description: Ammonia is a molecule with one nitrogen atom bonded to three hydrogen
     atoms. It has a trigonal pyramidal shape and is widely used in fertilizers.

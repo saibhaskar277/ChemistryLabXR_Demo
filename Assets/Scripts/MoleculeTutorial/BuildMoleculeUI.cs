@@ -1,58 +1,115 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
+/// <summary>
+/// Data-driven tutorial HUD: builds one <see cref="TargetAtomView"/> per
+/// required atom type, tracks remaining counts from atom-added events and
+/// updates the description text.
+/// </summary>
 public class BuildMoleculeUI : MonoBehaviour
 {
-    [SerializeField] Transform atomsCointainer;
+    [FormerlySerializedAs("atomsCointainer")]
+    [SerializeField] private Transform atomsContainer;
 
-
-    [SerializeField] GameObject TargetAtomViewPrefab;
+    [FormerlySerializedAs("TargetAtomViewPrefab")]
+    [SerializeField] private TargetAtomView targetAtomViewPrefab;
 
     [SerializeField] private TMP_Text descriptionText;
+
+    private readonly Dictionary<AtomType, TargetAtomView> targetViews = new();
     private readonly Dictionary<AtomType, int> remainingAtoms = new();
+    private string moleculeName;
+    private bool initialized;
 
-
-    public void SetTargetAtomsCointaimer(List<AtomRequirement> atomRequirements)
+    private void OnEnable()
     {
-        atomRequirements.ForEach(req =>
+        EventManager.ListenEvent<OnAtomAddedEvent>(OnAtomAddedEventListener);
+    }
+
+    private void OnDisable()
+    {
+        EventManager.StopListening<OnAtomAddedEvent>(OnAtomAddedEventListener);
+    }
+
+    public void Initialize(MoleculeData molecule)
+    {
+        if (molecule == null)
         {
-            TargetAtomView targetAtomView = Instantiate(TargetAtomViewPrefab, atomsCointainer).GetComponent<TargetAtomView>();
-            targetAtomView.SetTargetAtomData(req.atomType.ToString(), req.count);
-            remainingAtoms[req.atomType] = req.count;
-        });
-        
+            Debug.LogError("[BuildMoleculeUI] Target molecule is null.", this);
+            return;
+        }
+
+        Initialize(molecule.requirements, molecule.moleculeName);
     }
 
-
-    private void Awake()
+    public void Initialize(IReadOnlyList<AtomRequirement> atomRequirements, string displayName = null)
     {
-        EventManager.ListenEvent<OnAtomAddedEvent>(OnAtomAddedEvent);
+        ClearTargets();
+
+        moleculeName = displayName;
+        var required = MoleculeRecipeMatcher.BuildRequiredCounts(atomRequirements);
+
+        if (atomsContainer == null || targetAtomViewPrefab == null)
+        {
+            Debug.LogError("[BuildMoleculeUI] Container or target atom view prefab is not assigned.", this);
+            return;
+        }
+
+        foreach (var pair in required)
+        {
+            if (pair.Value <= 0)
+                continue;
+
+            var view = Instantiate(targetAtomViewPrefab, atomsContainer);
+            view.SetTargetAtomData(pair.Key, pair.Key.ToString(), pair.Value);
+            targetViews[pair.Key] = view;
+            remainingAtoms[pair.Key] = pair.Value;
+        }
+
+        initialized = true;
+        RefreshDescription();
     }
 
-    private void OnAtomAddedEvent(OnAtomAddedEvent evt)
+    private void ClearTargets()
+    {
+        foreach (var view in targetViews.Values)
+        {
+            if (view != null)
+                Destroy(view.gameObject);
+        }
+
+        targetViews.Clear();
+        remainingAtoms.Clear();
+        initialized = false;
+    }
+
+    private void OnAtomAddedEventListener(OnAtomAddedEvent evt)
     {
         OnAtomAdded(evt.atomType);
     }
 
     public void OnAtomAdded(AtomType atom)
     {
-        if (!remainingAtoms.ContainsKey(atom))
+        if (!initialized || !remainingAtoms.TryGetValue(atom, out int remaining) || remaining <= 0)
             return;
 
-        if (remainingAtoms[atom] <= 0)
-            return;
+        remaining--;
+        remainingAtoms[atom] = remaining;
 
-        remainingAtoms[atom]--;
+        if (targetViews.TryGetValue(atom, out var view) && view != null)
+            view.UpdateTargetCount(remaining);
+
         RefreshDescription();
     }
 
     private void RefreshDescription()
     {
+        if (descriptionText == null)
+            return;
 
         List<string> parts = new();
-
         foreach (var pair in remainingAtoms)
         {
             if (pair.Value > 0)
@@ -60,8 +117,14 @@ public class BuildMoleculeUI : MonoBehaviour
         }
 
         if (parts.Count == 0)
-            descriptionText.text = $"✅ molecule completed!";
+        {
+            descriptionText.text = string.IsNullOrEmpty(moleculeName)
+                ? "Molecule completed!"
+                : $"{moleculeName} completed!";
+        }
         else
+        {
             descriptionText.text = "Remaining: " + string.Join(", ", parts);
+        }
     }
 }

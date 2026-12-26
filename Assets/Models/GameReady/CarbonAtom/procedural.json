@@ -1,0 +1,21 @@
+{
+  "asset": "CarbonAtom",
+  "tris": 960,
+  "materials": [
+    {
+      "name": "Mol_C",
+      "baseColor": [
+        0.055,
+        0.06,
+        0.072
+      ],
+      "metallic": 0.0,
+      "roughness": 0.3
+    }
+  ],
+  "bounds": [
+    0.6,
+    0.6,
+    0.6
+  ]
+}

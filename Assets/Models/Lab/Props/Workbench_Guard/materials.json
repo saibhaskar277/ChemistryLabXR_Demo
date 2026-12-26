@@ -1,0 +1,54 @@
+{
+  "asset": "Workbench_Guard",
+  "kind": "custom",
+  "tris": 120,
+  "bounds": [
+    2.964,
+    1.984,
+    0.398
+  ],
+  "materials": [
+    {
+      "slot": "Guard_Glass",
+      "color": [
+        0.55,
+        0.78,
+        0.93,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "alpha": 0.2,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "custom"
+    },
+    {
+      "slot": "Guard_Steel",
+      "color": [
+        0.3,
+        0.32,
+        0.36,
+        1.0
+      ],
+      "metallic": 0.85,
+      "roughness": 0.3,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "custom"
+    }
+  ]
+}

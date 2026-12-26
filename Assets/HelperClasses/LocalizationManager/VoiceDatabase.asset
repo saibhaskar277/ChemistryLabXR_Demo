@@ -14,3 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VoiceDatabaseSO
   voices:
   - {fileID: 11400000, guid: ffa331aa0afdabe42bdf1d275ac5f49d, type: 2}
+  - {fileID: 11400000, guid: bcf74840c9684bf0bbe277971bff1c2c, type: 2}
+  - {fileID: 11400000, guid: 622d0ad1fcab463ebf53ec572b3fb4e6, type: 2}
+  - {fileID: 11400000, guid: 7a8ddc4de49446a28091da12b7b6f3cb, type: 2}
+  - {fileID: 11400000, guid: 1f659ea1a46545d790ca75a60b9bcbb7, type: 2}
+  - {fileID: 11400000, guid: 133f38a193ab43e1bc598ed074708a9b, type: 2}
+  - {fileID: 11400000, guid: 8a58d007e3714fc6a6267996492ebcbf, type: 2}
+  - {fileID: 11400000, guid: dba88c9cd2c8484b8d1afc5b41a9259d, type: 2}
+  - {fileID: 11400000, guid: d3f64fbefee74a9e872b2cc1bd0dff4e, type: 2}
+  - {fileID: 11400000, guid: ef0808a220c54e7fb71fd0d79be92133, type: 2}
+  - {fileID: 11400000, guid: 96e3f820a48c4a45a5fa6072e492dd80, type: 2}
+  - {fileID: 11400000, guid: 6c998548a428489b95aaf4a49126f5fa, type: 2}
+  - {fileID: 11400000, guid: 273d1a0f346941479a31ba5617a0ba52, type: 2}
+  - {fileID: 11400000, guid: 158f447be8324c9abeac0a935ef863d3, type: 2}

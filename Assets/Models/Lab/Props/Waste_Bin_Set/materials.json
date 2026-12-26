@@ -1,0 +1,117 @@
+{
+  "asset": "Waste_Bin_Set",
+  "kind": "pack",
+  "tris": 1740,
+  "bounds": [
+    1.16,
+    0.395,
+    0.745
+  ],
+  "materials": [
+    {
+      "slot": "dark",
+      "color": [
+        0.15,
+        0.16,
+        0.18,
+        1.0
+      ],
+      "metallic": 0.35,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "grey",
+      "color": [
+        0.52,
+        0.54,
+        0.57,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.56,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "steel",
+      "color": [
+        0.77,
+        0.79,
+        0.81,
+        1.0
+      ],
+      "metallic": 1.0,
+      "roughness": 0.28,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "blue",
+      "color": [
+        0.13,
+        0.36,
+        0.7,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.46,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "yellow",
+      "color": [
+        0.89,
+        0.72,
+        0.1,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.48,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    }
+  ]
+}

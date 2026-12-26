@@ -1,0 +1,117 @@
+{
+  "asset": "Burette",
+  "kind": "grab3d",
+  "tris": 15396,
+  "bounds": [
+    0.17,
+    0.21,
+    0.682
+  ],
+  "materials": [
+    {
+      "slot": "burette_body_pbr",
+      "color": [
+        0.8,
+        0.8,
+        0.8,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseColorTex": "burette_body_pbr_BaseColor.png",
+      "normalTex": "burette_body_pbr_Normal.png",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    },
+    {
+      "slot": "burette_glass_x",
+      "color": [
+        0.624,
+        0.807,
+        0.9131,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "alpha": 0.3,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    },
+    {
+      "slot": "burette_fluid_lila_x",
+      "color": [
+        0.4793,
+        0.3864,
+        0.7835,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.1,
+      "alpha": 0.72,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    },
+    {
+      "slot": "burette_fluid_rosa_x",
+      "color": [
+        0.8879,
+        0.3185,
+        0.3916,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.1,
+      "alpha": 0.72,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    },
+    {
+      "slot": "burette_stopcock_pbr",
+      "color": [
+        0.8,
+        0.8,
+        0.8,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseColorTex": "burette_stopcock_pbr_BaseColor.png",
+      "normalTex": "burette_stopcock_pbr_Normal.png",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "grab3d"
+    }
+  ]
+}

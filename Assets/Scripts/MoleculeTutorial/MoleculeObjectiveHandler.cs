@@ -1,6 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Entry point of the molecule building tutorial. Builds the lesson dynamically
+/// from <see cref="targetMolecule"/> and dispatches atom-found events to the
+/// active objective.
+/// </summary>
 public class MoleculeObjectiveHandler : MonoBehaviour
 {
     [SerializeField] private MoleculeData targetMolecule;
@@ -9,20 +14,46 @@ public class MoleculeObjectiveHandler : MonoBehaviour
     private QuestChain currentQuest;
     private SearchAtomCombinationObjective searchObjective;
     private BuildMoleculeObjective buildObjective;
+    private bool lessonCreated;
+
+    private void OnEnable()
+    {
+        EventManager.ListenEvent<OnAtomAddedEvent>(OnAtomAddedEventListener);
+    }
+
+    private void OnDisable()
+    {
+        EventManager.StopListening<OnAtomAddedEvent>(OnAtomAddedEventListener);
+    }
 
     private void Start()
     {
         CreateLesson();
-        EventManager.ListenEvent<OnAtomAddedEvent>(OnAtomAddedEventListner);
     }
-    
-    void OnAtomAddedEventListner(OnAtomAddedEvent e)
+
+    private void OnDestroy()
+    {
+        currentQuest?.StopQuest();
+    }
+
+    private void OnAtomAddedEventListener(OnAtomAddedEvent e)
     {
         NotifyAtomFound(e.atomType);
     }
 
     private void CreateLesson()
     {
+        if (lessonCreated)
+            return;
+
+        if (targetMolecule == null)
+        {
+            Debug.LogError("[MoleculeObjectiveHandler] Target molecule is not assigned.", this);
+            return;
+        }
+
+        lessonCreated = true;
+
         searchObjective = new SearchAtomCombinationObjective(
             $"Find atoms for {targetMolecule.moleculeType}",
             targetMolecule
@@ -32,15 +63,16 @@ public class MoleculeObjectiveHandler : MonoBehaviour
             targetMolecule.moleculeType
         );
 
-        currentQuest = new QuestChain(
-            new List<BaseQuestObjective>
-            {
-                searchObjective,
-                buildObjective
-            }
-        );
+        currentQuest = new QuestChain(new List<BaseQuestObjective>
+        {
+            searchObjective,
+            buildObjective
+        });
 
-        buildUI.SetTargetAtomsCointaimer(targetMolecule.requirements);
+        if (buildUI != null)
+            buildUI.Initialize(targetMolecule);
+        else
+            Debug.LogWarning("[MoleculeObjectiveHandler] BuildMoleculeUI reference is missing.", this);
 
         currentQuest.StartQuest();
     }

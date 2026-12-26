@@ -1,10 +1,13 @@
 using TMPro;
 using UnityEngine;
 
+/// <summary>
+/// Displays information for the molecule currently hovered/selected and
+/// narrates it through the speech event channel.
+/// </summary>
 public class MoleculeUI : MonoBehaviour
 {
-
-    public static MoleculeUI Instance { get; private set; } 
+    public static MoleculeUI Instance { get; private set; }
 
     [Header("Panel")]
     [SerializeField] private GameObject infoPanel;
@@ -14,66 +17,124 @@ public class MoleculeUI : MonoBehaviour
     [SerializeField] private TMP_Text bondTypeText;
     [SerializeField] private TMP_Text bondAngleText;
 
+    public bool canShowMoleculeInfo { get; private set; } = true;
 
-    public bool canShowMoleculeInfo { get; private set; }
+    private bool isShown;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
         canShowMoleculeInfo = true;
-        if (Instance == null)
-            Instance = this;
+        SetPanelVisible(false);
     }
 
     private void OnEnable()
     {
         EventManager.ListenEvent<OnMoleculeHoveredEvent>(Show);
-        EventManager.ListenEvent<OnMoleculeDelectedEvent>(e => Hide());
+        EventManager.ListenEvent<OnMoleculeDeselectedEvent>(OnMoleculeDeselected);
+    }
+
+    private void OnDisable()
+    {
+        EventManager.StopListening<OnMoleculeHoveredEvent>(Show);
+        EventManager.StopListening<OnMoleculeDeselectedEvent>(OnMoleculeDeselected);
+
+        if (isShown)
+            Hide();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    private void OnMoleculeDeselected(OnMoleculeDeselectedEvent _)
+    {
+        Hide();
     }
 
     private void Show(OnMoleculeHoveredEvent e)
     {
-        var data = e.moleculeData;
-        var loc = LocalizationManager.Instance;
+        var data = e?.moleculeData;
+        if (data == null)
+            return;
 
-        infoPanel.SetActive(true);
+        var loc = LocalizationManager.Instance;
+        SetPanelVisible(true);
         canShowMoleculeInfo = false;
 
-        nameText.text =
-            loc.GetText(LocalizationKey.MoleculeName) + " " + data.moleculeName;
+        TMP_FontAsset font = loc != null ? loc.CurrentFontStyle : null;
+        bool rtl = loc != null && loc.CurrentLanguage == Language.Urdu;
+        TMP_Text[] texts = { nameText, formulaText, descriptionText, bondTypeText, bondAngleText };
+        foreach (TMP_Text text in texts)
+        {
+            if (text == null)
+                continue;
 
-        formulaText.text =
-            loc.GetText(LocalizationKey.ChemicalFormula) + " " + data.formula;
+            if (font != null)
+                text.font = font;
+            text.isRightToLeftText = rtl;
+        }
 
-        descriptionText.text =
-            loc.GetText(LocalizationKey.MoleculeDescription) + ": " + data.description;
-
-        bondTypeText.text =
-            loc.GetText(LocalizationKey.BondType) + " " + data.bondType;
-
-        bondAngleText.text =
-            loc.GetText(LocalizationKey.BondAngle) + " " + data.bondAngle;
+        SetText(nameText, GetLocalized(loc, LocalizationKey.MoleculeName) + " " + data.moleculeName);
+        SetText(formulaText, GetLocalized(loc, LocalizationKey.ChemicalFormula) + " " + data.formula);
+        SetText(descriptionText, GetLocalized(loc, LocalizationKey.MoleculeDescription) + ": " + data.description);
+        SetText(bondTypeText, GetLocalized(loc, LocalizationKey.BondType) + " " + data.bondType);
+        SetText(bondAngleText, GetLocalized(loc, LocalizationKey.BondAngle) + " " + data.bondAngle);
 
         string narration =
-            $"{nameText.text}. " +
-            $"{formulaText.text}. " +
-            $"{descriptionText.text}. " +
-            $"{bondTypeText.text}. " +
-            $"{bondAngleText.text}.";
+            $"{GetText(nameText)}. " +
+            $"{GetText(formulaText)}. " +
+            $"{GetText(descriptionText)}. " +
+            $"{GetText(bondTypeText)}. " +
+            $"{GetText(bondAngleText)}.";
 
         EventManager.RaiseEvent(new OnSpeechPlayEvent(narration));
     }
 
     private void Hide()
     {
-        infoPanel.SetActive(false);
+        bool wasShown = isShown;
+        SetPanelVisible(false);
         canShowMoleculeInfo = true;
-        EventManager.RaiseEvent(new OnSpeechStopEvent());
+
+        if (wasShown)
+            EventManager.RaiseEvent(new OnSpeechStopEvent());
     }
 
-    private void OnDisable()
+    private void SetPanelVisible(bool visible)
     {
-        EventManager.StopListening<OnMoleculeHoveredEvent>(Show);
-        EventManager.StopListening<OnMoleculeDelectedEvent>(e => Hide());
+        isShown = visible;
+        if (infoPanel != null)
+            infoPanel.SetActive(visible);
     }
 
+    private static string GetLocalized(LocalizationManager loc, LocalizationKey key)
+    {
+        return loc != null ? loc.GetText(key) : key.ToString();
+    }
+
+    private static void SetText(TMP_Text target, string value)
+    {
+        if (target != null)
+            target.text = value;
+    }
+
+    private static string GetText(TMP_Text source)
+    {
+        return source != null ? source.text : string.Empty;
+    }
 }

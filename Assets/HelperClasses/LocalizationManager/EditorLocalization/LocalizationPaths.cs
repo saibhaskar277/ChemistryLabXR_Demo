@@ -1,7 +1,9 @@
-using System.Collections.Generic;
-using System.Xml;
-using UnityEditor;
+using System.IO;
 
+/// <summary>
+/// Shared path helpers for localization XML import/export.
+/// Runtime-safe (no UnityEditor dependency).
+/// </summary>
 public static class LocalizationPaths
 {
     public const string RESOURCES_LOCALIZATION_PATH = "Localization";
@@ -10,21 +12,14 @@ public static class LocalizationPaths
 
     public static string GetFullPath(string fileName)
     {
-        return System.IO.Path.Combine(
+        return Path.Combine(
             RESOURCES_FULL_PATH,
-            fileName.ToLower() + XML_EXTENSION
+            fileName.ToLowerInvariant() + XML_EXTENSION
         );
     }
 
     public static string GetResourcesPath(string fileName)
     {
-        return $"{RESOURCES_LOCALIZATION_PATH}/{fileName.ToLower()}";
+        return $"{RESOURCES_LOCALIZATION_PATH}/{fileName.ToLowerInvariant()}";
     }
-
-
 }
-
-
-
-
-

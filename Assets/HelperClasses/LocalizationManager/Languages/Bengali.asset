@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c23ee5290a986354c8c5793a6374bfc5, type: 3}
+  m_Name: Bengali
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizationDataSO
+  languageName: 8
+  font: {fileID: 0}
+  entries:
+  - key: 0
+    value: "\u09AA\u09B0\u09AE\u09BE\u09A3\u09C1 \u0997\u09CD\u09B0\u09A8\u09CD\u09A5\u09BE\u0997\u09BE\u09B0"
+  - key: 1
+    value: "\u0985\u09A3\u09C1\u09B0 \u09A8\u09BE\u09AE"
+  - key: 2
+    value: "\u09B0\u09BE\u09B8\u09BE\u09AF\u09BC\u09A8\u09BF\u0995 \u09B8\u0982\u0995\u09C7\u09A4"
+  - key: 3
+    value: "\u09AC\u09BF\u09AC\u09B0\u09A3"
+  - key: 4
+    value: "\u09AC\u09A8\u09CD\u09A7\u09A8\u09C7\u09B0 \u09A7\u09B0\u09A8"
+  - key: 5
+    value: "\u09AC\u09A8\u09CD\u09A7\u09A8 \u0995\u09CB\u09A3"

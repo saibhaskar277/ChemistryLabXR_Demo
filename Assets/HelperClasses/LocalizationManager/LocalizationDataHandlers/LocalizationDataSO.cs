@@ -23,7 +23,21 @@ public class LocalizationEntry
 public enum Language
 {
     English,
-    Spanish
+    Spanish,
+    // Indian regional languages (new values are appended to keep the serialized
+    // indices of existing languages/assets stable).
+    Hindi,
+    Kannada,
+    Tamil,
+    Telugu,
+    Malayalam,
+    Marathi,
+    Bengali,
+    Gujarati,
+    Punjabi,
+    Odia,
+    Assamese,
+    Urdu
 }
 
 public enum LocalizationKey

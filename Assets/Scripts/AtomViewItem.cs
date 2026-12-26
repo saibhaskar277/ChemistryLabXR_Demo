@@ -14,14 +14,29 @@ public class AtomViewItem : MonoBehaviour
 
     public void Bind(AtomViewItemData data, Action<AtomType> clickAction)
     {
+        if (data == null)
+            return;
+
         atomType = data.atomType;
         onClick = clickAction;
 
-        label.text = data.displayName;
-        if (icon != null) icon.sprite = data.icon;
+        if (label != null)
+            label.text = data.displayName;
 
-        button.onClick.RemoveAllListeners();
-        button.onClick.AddListener(OnPressed);
+        if (icon != null)
+            icon.sprite = data.icon;
+
+        if (button != null)
+        {
+            button.onClick.RemoveAllListeners();
+            button.onClick.AddListener(OnPressed);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (button != null)
+            button.onClick.RemoveListener(OnPressed);
     }
 
     private void OnPressed()

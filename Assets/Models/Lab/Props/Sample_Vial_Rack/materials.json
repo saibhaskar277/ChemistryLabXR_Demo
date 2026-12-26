@@ -1,0 +1,138 @@
+{
+  "asset": "Sample_Vial_Rack",
+  "kind": "pack",
+  "tris": 4620,
+  "bounds": [
+    0.172,
+    0.172,
+    0.0828
+  ],
+  "materials": [
+    {
+      "slot": "white",
+      "color": [
+        0.93,
+        0.94,
+        0.95,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.34,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "steel",
+      "color": [
+        0.77,
+        0.79,
+        0.81,
+        1.0
+      ],
+      "metallic": 1.0,
+      "roughness": 0.28,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "glass",
+      "color": [
+        0.83,
+        0.9,
+        0.93,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.06,
+      "alpha": 0.24,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "blue",
+      "color": [
+        0.13,
+        0.36,
+        0.7,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.46,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "green",
+      "color": [
+        0.1,
+        0.5,
+        0.3,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    },
+    {
+      "slot": "amber",
+      "color": [
+        0.62,
+        0.36,
+        0.08,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.24,
+      "alpha": 0.72,
+      "baseColorTex": "",
+      "normalTex": "",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissionStrength": 0.0,
+      "kind": "pack"
+    }
+  ]
+}
