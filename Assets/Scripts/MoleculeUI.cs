@@ -1,3 +1,4 @@
+using static ChemistryLab.Presentation.LabSurface;
 using TMPro;
 using UnityEngine;
 
@@ -20,6 +21,34 @@ public class MoleculeUI : MonoBehaviour
     public bool canShowMoleculeInfo { get; private set; } = true;
 
     private bool isShown;
+    private MoleculeData activeData;
+    private LocalizationManager languageSource;
+
+    private void Start()
+    {
+        languageSource = LocalizationManager.Instance;
+        if (languageSource != null) languageSource.OnLanguageChanged += RefreshLanguage;
+    }
+
+    private void RefreshLanguage()
+    {
+        if (isShown && activeData != null) Show(new OnMoleculeHoveredEvent(activeData));
+    }
+
+    private void BuildPanel()
+    {
+        if (GetComponentInParent<Canvas>() == null) return;
+        var root = Panel(transform, "Molecule inspection");
+        infoPanel = root.gameObject;
+        nameText = Label(root, "", 40, 22, 880, 88, 52, White, true);
+        formulaText = Label(root, "", 40, 116, 880, 72, 44, Mint, true);
+        Block(root, "Rule", 40, 204, 880, 3, Tile);
+        descriptionText = Label(root, "", 40, 218, 880, 290, 37, Soft);
+        Block(root, "Bond", 40, 534, 430, 146, Tile);
+        Block(root, "Angle", 490, 534, 430, 146, Tile);
+        bondTypeText = Label(root, "", 58, 542, 394, 130, 35, White, true, true);
+        bondAngleText = Label(root, "", 508, 542, 394, 130, 35, White, true, true);
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -37,6 +66,8 @@ public class MoleculeUI : MonoBehaviour
 
         Instance = this;
         canShowMoleculeInfo = true;
+        SetPanelVisible(false);
+        BuildPanel();
         SetPanelVisible(false);
     }
 
@@ -57,6 +88,7 @@ public class MoleculeUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (languageSource != null) languageSource.OnLanguageChanged -= RefreshLanguage;
         if (Instance == this)
             Instance = null;
     }
@@ -72,6 +104,7 @@ public class MoleculeUI : MonoBehaviour
         if (data == null)
             return;
 
+        activeData = data;
         var loc = LocalizationManager.Instance;
         SetPanelVisible(true);
         canShowMoleculeInfo = false;
@@ -107,6 +140,7 @@ public class MoleculeUI : MonoBehaviour
 
     private void Hide()
     {
+        activeData = null;
         bool wasShown = isShown;
         SetPanelVisible(false);
         canShowMoleculeInfo = true;
