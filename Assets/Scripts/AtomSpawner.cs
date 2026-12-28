@@ -64,16 +64,14 @@ public class AtomSpawner : MonoBehaviour
             AtomType.Carbon => Hex("#D4BEFF"),
             _ => Mint
         };
-        Block(tile, "Edge", 0, 0, 7, 215, accent);
-        if (data.icon != null)
-        {
-            var icon = Block(tile, "Atom", 288, 28, 116, 116, White);
-            icon.sprite = data.icon;
-            icon.preserveAspect = true;
-        }
-        Label(tile, data.atomType.ToString().Substring(0, 1), 30, 12, 230, 118, 88, accent, true);
-        Label(tile, data.displayName, 32, 134, 322, 64, 39, White, true);
-        Label(tile, "+", 358, 132, 58, 66, 46, Mint, true, true);
+        var model = Node(tile, "Orbital illustration", 225, 5, 202, 202)
+            .gameObject.AddComponent<UnityEngine.UI.Image>();
+        model.sprite = Orbit(accent);
+        model.raycastTarget = false;
+        Label(tile, data.atomType.ToString().Substring(0, 1), 30, 8, 140, 112, 90, accent, true);
+        Label(tile, data.displayName, 32, 122, 214, 66, 38, White, true);
+        var add = Block(tile, "Add", 157, 41, 64, 64, accent);
+        Label(add.transform, "+", 0, 0, 64, 64, 44, Ink, true, true);
     }
 
     public void SpawnAtom(AtomType type)
