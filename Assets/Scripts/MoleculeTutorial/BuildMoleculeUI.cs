@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using static ChemistryLab.Presentation.LabSurface;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -18,10 +19,11 @@ public class BuildMoleculeUI : MonoBehaviour
 
     [SerializeField] private TMP_Text descriptionText;
 
-    private readonly Dictionary<AtomType, TargetAtomView> targetViews = new();
-    private readonly Dictionary<AtomType, int> remainingAtoms = new();
-    private string moleculeName;
-    private bool initialized;
+    private readonly Dictionary<AtomType, int> remaining = new();
+    private readonly Dictionary<AtomType, TMP_Text> counters = new();
+    private RectTransform root, fill;
+    private TMP_Text progress;
+    private int total, accepted;
 
     private void OnEnable()
     {
@@ -46,85 +48,55 @@ public class BuildMoleculeUI : MonoBehaviour
 
     public void Initialize(IReadOnlyList<AtomRequirement> atomRequirements, string displayName = null)
     {
-        ClearTargets();
-
-        moleculeName = displayName;
-        var required = MoleculeRecipeMatcher.BuildRequiredCounts(atomRequirements);
-
-        if (atomsContainer == null || targetAtomViewPrefab == null)
+        if (!GetComponentInParent<Canvas>()) return;
+        if (root != null)
         {
-            Debug.LogError("[BuildMoleculeUI] Container or target atom view prefab is not assigned.", this);
-            return;
+            root.gameObject.SetActive(false);
+            Destroy(root.gameObject);
         }
-
-        foreach (var pair in required)
+        if (atomsContainer != null) atomsContainer.gameObject.SetActive(false);
+        if (descriptionText != null) descriptionText.gameObject.SetActive(false);
+        remaining.Clear();
+        counters.Clear();
+        total = accepted = 0;
+        var recipe = MoleculeRecipeMatcher.BuildRequiredCounts(atomRequirements);
+        root = Panel(transform, "Guided assembly");
+        Label(root, displayName ?? "Build molecule", 40, 24, 670, 88, 54, White, true);
+        progress = Label(root, "", 718, 24, 202, 88, 44, Mint, true, true);
+        Block(root, "Track", 40, 128, 880, 16, Tile);
+        fill = Block(root, "Progress", 40, 128, 0, 16, Mint).rectTransform;
+        int i = 0;
+        foreach (var pair in recipe)
         {
-            if (pair.Value <= 0)
-                continue;
-
-            var view = Instantiate(targetAtomViewPrefab, atomsContainer);
-            view.SetTargetAtomData(pair.Key, pair.Key.ToString(), pair.Value);
-            targetViews[pair.Key] = view;
-            remainingAtoms[pair.Key] = pair.Value;
+            remaining.Add(pair.Key, pair.Value);
+            total += pair.Value;
+            float height = 410f / recipe.Count;
+            float y = 172 + i++ * height;
+            Block(root, "Requirement", 40, y, 880, height - 10, Tile);
+            Label(root, pair.Key.ToString(), 68, y, 540, height - 10, 40, White, true);
+            counters[pair.Key] = Label(root, pair.Value.ToString(), 624, y, 270, height - 10, 40, Soft, true, true);
         }
-
-        initialized = true;
-        RefreshDescription();
+        descriptionText = Label(root, "", 40, 594, 880, 92, 37, Mint, true, true);
+        Refresh();
     }
 
-    private void ClearTargets()
-    {
-        foreach (var view in targetViews.Values)
-        {
-            if (view != null)
-                Destroy(view.gameObject);
-        }
-
-        targetViews.Clear();
-        remainingAtoms.Clear();
-        initialized = false;
-    }
-
-    private void OnAtomAddedEventListener(OnAtomAddedEvent evt)
-    {
-        OnAtomAdded(evt.atomType);
-    }
+    private void OnAtomAddedEventListener(OnAtomAddedEvent evt) => OnAtomAdded(evt.atomType);
 
     public void OnAtomAdded(AtomType atom)
     {
-        if (!initialized || !remainingAtoms.TryGetValue(atom, out int remaining) || remaining <= 0)
-            return;
-
-        remaining--;
-        remainingAtoms[atom] = remaining;
-
-        if (targetViews.TryGetValue(atom, out var view) && view != null)
-            view.UpdateTargetCount(remaining);
-
-        RefreshDescription();
+        if (!remaining.TryGetValue(atom, out int count) || count <= 0) return;
+        remaining[atom] = --count;
+        accepted++;
+        counters[atom].text = count == 0 ? "Done" : count.ToString();
+        if (count == 0) counters[atom].color = Mint;
+        Refresh();
     }
 
-    private void RefreshDescription()
+    private void Refresh()
     {
-        if (descriptionText == null)
-            return;
-
-        List<string> parts = new();
-        foreach (var pair in remainingAtoms)
-        {
-            if (pair.Value > 0)
-                parts.Add($"{pair.Value} {pair.Key}");
-        }
-
-        if (parts.Count == 0)
-        {
-            descriptionText.text = string.IsNullOrEmpty(moleculeName)
-                ? "Molecule completed!"
-                : $"{moleculeName} completed!";
-        }
-        else
-        {
-            descriptionText.text = "Remaining: " + string.Join(", ", parts);
-        }
+        progress.text = $"{accepted} / {total}";
+        fill.sizeDelta = new Vector2(total == 0 ? 0 : 880f * accepted / total, 16);
+        descriptionText.text = total == 0 ? "No recipe assigned" :
+            accepted == total ? "Assembly complete" : "Place the remaining atoms in the socket";
     }
 }
