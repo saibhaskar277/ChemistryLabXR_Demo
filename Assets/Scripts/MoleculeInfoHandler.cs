@@ -14,7 +14,7 @@ public class MoleculeInfoHandler : MonoBehaviour
 
     private XRGrabInteractable grabInteractable;
     private MoleculeData moleculeData;
-    private bool dataRequested;
+
 
     private bool isHovered;
     private bool isSelected;
@@ -63,7 +63,7 @@ public class MoleculeInfoHandler : MonoBehaviour
 
     private void RefreshUIState()
     {
-        bool shouldShow = (isHovered || isSelected) && CanShowInfo();
+        bool shouldShow = (isHovered || isSelected) && (isShowing || CanShowInfo());
 
         if (shouldShow && !isShowing)
         {
@@ -83,9 +83,9 @@ public class MoleculeInfoHandler : MonoBehaviour
 
     private MoleculeData ResolveMoleculeData()
     {
-        if (!dataRequested)
+        if (moleculeData == null)
         {
-            dataRequested = true;
+
             EventManager.RaiseEvent(new OnMoleculeInfoRequestedEvent(
                 moleculeType,
                 data => moleculeData = data
@@ -100,31 +100,25 @@ public class MoleculeInfoHandler : MonoBehaviour
 
     private void OnHoverEntered(HoverEnterEventArgs args)
     {
-        if (!CanShowInfo())
-            return;
-
         isHovered = true;
         RefreshUIState();
     }
 
     private void OnHoverExited(HoverExitEventArgs args)
     {
-        isHovered = false;
+        isHovered = grabInteractable.isHovered;
         RefreshUIState();
     }
 
     private void OnSelectEntered(SelectEnterEventArgs args)
     {
-        if (!CanShowInfo())
-            return;
-
         isSelected = true;
         RefreshUIState();
     }
 
     private void OnSelectExited(SelectExitEventArgs args)
     {
-        isSelected = false;
+        isSelected = grabInteractable.isSelected;
         RefreshUIState();
     }
 }
